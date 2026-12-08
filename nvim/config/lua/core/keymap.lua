@@ -199,6 +199,41 @@ end, { noremap = true, desc = "Inspect" })
 
 vim.keymap.set("", "<Leader>vp", "<Cmd>echo expand('%:p')<CR>", { noremap = true, desc = "Show full path" })
 
+local function relative_to_cwd(path)
+    local dir = vim.fs.normalize(vim.fn.getcwd(), { expand_env = false })
+    local target = vim.fs.normalize(path, { expand_env = false })
+    local up = ""
+    while true do
+        local prefix = dir:gsub("/$", "") .. "/"
+        if vim.startswith(target, prefix) then
+            return up .. target:sub(#prefix + 1)
+        end
+        local parent = vim.fs.dirname(dir)
+        if parent == dir or not parent then
+            return path
+        end
+        dir = parent
+        up = up .. "../"
+    end
+end
+
+local function copy_file_path(relative)
+    local path = vim.api.nvim_buf_get_name(0)
+    if path == "" or vim.bo.buftype ~= "" then
+        vim.notify("Current buffer has no file path", vim.log.levels.WARN)
+        return
+    end
+    vim.fn.setreg("+", relative and relative_to_cwd(path) or path, "v")
+end
+
+vim.keymap.set("n", "<Leader>vr", function()
+    copy_file_path(true)
+end, { desc = "Copy relative file path" })
+
+vim.keymap.set("n", "<Leader>vc", function()
+    copy_file_path(false)
+end, { desc = "Copy absolute file path" })
+
 vim.keymap.set("", "<Leader>vh", "<Cmd>nohl<CR>", { noremap = true, desc = "Clear highlight" })
 
 --[[
