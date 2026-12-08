@@ -1,6 +1,8 @@
-vim.g.mapleader = require("core.config").mapleader
+local config = require("core.config")
+vim.g.mapleader = config.mapleader
+vim.g.maplocalleader = "\\"
 
-local mapleader_compat = require("core.config").mapleader_compat
+local mapleader_compat = config.mapleader_compat
 
 if mapleader_compat.enable then
     vim.keymap.set("", mapleader_compat.value, "<Leader>", {

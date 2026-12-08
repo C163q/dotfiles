@@ -62,4 +62,4 @@ This project incorporates code from the following open-source project:
 
 - [folke/snacks.nvim](https://github.com/folke/snacks.nvim) by [folke](https://github.com/folke) -
   licensed under [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0). For more information,
-  see [the modified file](./nvim/config/lua/core/modify/snacks-statuscolumn.lua).
+  see [the modified file](./nvim/config/lua/config/snacks/statuscolumn.lua).

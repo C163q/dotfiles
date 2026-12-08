@@ -10,7 +10,6 @@ local snacks_buffer_picker_cfg = {
 }
 
 local config = require("core.config")
-local sections = nil
 
 return {
     -- https://github.com/folke/snacks.nvim
@@ -24,9 +23,9 @@ return {
             -- or leave it empty to use the default settings
             -- refer to the configuration section below
             bigfile = { enabled = true },
-            dashboard = { enabled = true, sections = sections },
+            dashboard = { enabled = true },
             explorer = { enabled = true },
-            image = { enabled = config.snacks_image },
+            image = { enabled = config.snacks_image ~= false },
             indent = {
                 enabled = true,
                 indent = {
@@ -71,7 +70,7 @@ return {
             scroll = { -- NOT good for using keyboard
                 enabled = false,
             },
-            statuscolumn = { -- override by nvim-ufo
+            statuscolumn = {
                 enabled = true,
                 left = { "mark", "sign" },
                 right = { "fold", "git" },
@@ -110,6 +109,21 @@ return {
         },
         config = function(_, opts)
             require("snacks").setup(opts)
+            if opts.statuscolumn.enabled then
+                vim.o.statuscolumn = [[%!v:lua.require'config.snacks.statuscolumn'.get()]]
+            end
+
+            local function highlights()
+                vim.api.nvim_set_hl(0, "SnacksIndent", { fg = "#636779" })
+                vim.api.nvim_set_hl(0, "SnacksIndentChunk", { fg = "#faf4cd" })
+                vim.api.nvim_set_hl(0, "SnacksIndentScope", { fg = "#dcd1da" })
+            end
+
+            vim.api.nvim_create_autocmd("ColorScheme", {
+                group = vim.api.nvim_create_augroup("ConfigSnacksHighlights", { clear = true }),
+                callback = highlights,
+            })
+            highlights()
         end,
         keys = {
             -- picker overwrite windows for winfixbuf is set!!!!!!

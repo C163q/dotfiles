@@ -1,5 +1,5 @@
-local event_presets = require("core.config").event_presets
-local lsp_list = require("core.config").lsp_list
+local config = require("core.config")
+local event_presets = config.event_presets
 
 return {
     -- https://github.com/mason-org/mason.nvim
@@ -37,7 +37,16 @@ return {
         "mason-org/mason-lspconfig.nvim",
         event = "VeryLazy",
         opts = {
-            ensure_installed = require("core.config").mason_install,
+            ensure_installed = config.mason_install or {
+                "basedpyright",
+                "bashls",
+                "jdtls",
+                "jsonls",
+                "lua_ls",
+                "vtsls",
+                "asm_lsp",
+                "neocmake",
+            },
         },
         dependencies = {
             "mason-org/mason.nvim",

@@ -1,4 +1,4 @@
---- configuration from `LazyVim`
+--- Tree-sitter parser and query lookup adapted from LazyVim.
 --- https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/util/treesitter.lua
 
 ---@class lazyvim.util.treesitter

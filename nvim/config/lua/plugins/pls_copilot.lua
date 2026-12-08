@@ -1,5 +1,6 @@
-local event_presets = require("core.config").event_presets
-local copilot_config = require("core.config").copilot
+local config = require("core.config")
+local event_presets = config.event_presets
+local copilot_config = config.copilot
 
 return {
     -- https://github.com/copilotlsp-nvim/copilot-lsp
@@ -48,8 +49,8 @@ return {
         event = event_presets.load_ai,
         cmd = "Copilot",
         config = function()
-            local enable_nes = require("core.config").copilot.enable_nes
-            local enable_suggestions = require("core.config").copilot.enable_immediate_suggestions
+            local enable_nes = copilot_config.enable_nes
+            local enable_suggestions = copilot_config.enable_immediate_suggestions
             require("copilot").setup({
                 nes = {
                     enabled = enable_nes,

@@ -1,4 +1,5 @@
-local event_presets = require("core.config").event_presets
+local config = require("core.config")
+local event_presets = config.event_presets
 
 return {
 
@@ -13,28 +14,28 @@ return {
             -- C/C++/rust: ~/.local/share/nvim/mason/packages/cpptools
 
             local dap = require("dap")
-            local home_path = require("core.config").home_path
+            local data_dir = config.home_path and vim.fs.joinpath(config.home_path, ".local/share/nvim")
+                or vim.fn.stdpath("data")
             dap.adapters.cppdbg = {
                 id = "cppdbg",
                 type = "executable",
                 command = vim.fs.joinpath(
-                    home_path,
-                    ".local/share/nvim/mason/packages/cpptools/extension/debugAdapters/bin/OpenDebugAD7"
+                    data_dir,
+                    "mason/packages/cpptools/extension/debugAdapters/bin/OpenDebugAD7"
                 ),
             }
 
             dap.adapters.codelldb = {
                 type = "executable",
-                command = vim.fs.joinpath(home_path, ".local/share/nvim/mason/packages/codelldb/codelldb"),
+                command = vim.fs.joinpath(data_dir, "mason/packages/codelldb/codelldb"),
             }
 
             -- set breakpoint color
             vim.api.nvim_set_hl(0, "DapBreakpoint", { fg = "#ff0505" })
-            vim.api.nvim_set_hl(0, "DapBreakpointCondition", { fg = "#ff8205" })
-            vim.api.nvim_set_hl(0, "DapStopped", { fg = "#42cf00" })
+            vim.api.nvim_set_hl(0, "DapBreakpointCondition", { fg = "#ff8205", bg = "#6b4d00" })
+            vim.api.nvim_set_hl(0, "DapStopped", { fg = "#42cf00", bg = "#004d08" })
             vim.api.nvim_set_hl(0, "DapBreakpointLine", { bg = "#6b0000" })
-            vim.api.nvim_set_hl(0, "DapBreakpointCondition", { bg = "#6b4d00" })
-            vim.api.nvim_set_hl(0, "DapStopped", { bg = "#004d08" })
+            vim.api.nvim_set_hl(0, "DapBreakpointConditionLine", { bg = "#6b4d00" })
 
             -- custom breakpoint icons
             vim.fn.sign_define(
@@ -53,6 +54,31 @@ return {
             )
 
             local keymap = vim.keymap
+
+            local float_group = vim.api.nvim_create_augroup("ConfigDapFloat", { clear = true })
+            vim.api.nvim_create_autocmd("FileType", {
+                group = float_group,
+                pattern = "dap-float",
+                callback = function(event)
+                    vim.api.nvim_clear_autocmds({ group = float_group, event = "WinLeave", buffer = event.buf })
+                    vim.api.nvim_create_autocmd("WinLeave", {
+                        group = float_group,
+                        buffer = event.buf,
+                        callback = function()
+                            local win = vim.api.nvim_get_current_win()
+                            vim.schedule(function()
+                                if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == event.buf then
+                                    vim.api.nvim_win_close(win, false)
+                                end
+                            end)
+                        end,
+                    })
+                    local opts = { buffer = event.buf, desc = "Close debugger float" }
+                    keymap.set("", "q", "<Cmd>close<CR>", opts)
+                    keymap.set("", ".", "<Cmd>close<CR>", opts)
+                    keymap.set("n", "<Esc>", "<Cmd>close<CR>", opts)
+                end,
+            })
 
             keymap.set("n", "<leader>ds", dap.continue, { desc = " Start/Continue" })
             keymap.set("n", "<F5>", dap.continue, { desc = " Start/Continue" })
@@ -193,7 +219,7 @@ return {
         dependencies = { "mfussenegger/nvim-dap", "rcarriga/nvim-dap-ui" },
         ft = { "python" },
         config = function()
-            local path = "~/.local/share/nvim/mason/packages/debugpy/venv/bin/python"
+            local path = vim.fs.joinpath(vim.fn.stdpath("data"), "mason/packages/debugpy/venv/bin/python")
             require("dap-python").setup(path)
         end,
     },
@@ -207,6 +233,6 @@ return {
         dependencies = {
             "mfussenegger/nvim-dap",
         },
-        opt = {},
+        opts = {},
     },
 }

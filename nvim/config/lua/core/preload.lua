@@ -1,5 +1,5 @@
 local opt = vim.opt
 
--- 启用鼠标
+-- enable mouse
 opt.mouse:append("a")
 opt.termguicolors = true

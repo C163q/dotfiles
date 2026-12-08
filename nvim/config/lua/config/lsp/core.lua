@@ -106,7 +106,7 @@ function M.init_lsp_configure()
             if type(on_attach) == "function" then
                 table.insert(attach_callbacks, on_attach)
             elseif type(on_attach) == "table" then
-                vim.tbl_extend('keep', attach_callbacks, on_attach)
+                vim.list_extend(attach_callbacks, on_attach)
             end
             vim.lsp.config(lsp_name, {
                 on_attach = invoker(lsp_name),
@@ -162,7 +162,7 @@ M.get_local_settings = function(lsp_name)
     if lsp_name == nil or lsp_name == "core" then
         return {}
     end
-    local success, lsp = pcall(require, "config.lsp" .. lsp_name)
+    local success, lsp = pcall(require, "config.lsp." .. lsp_name)
     if success and type(lsp.get_local_settings) == "function" then
         return lsp.get_local_settings()
     else

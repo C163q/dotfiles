@@ -10,6 +10,5 @@ return {
     -- plenary.nvim: All the lua functions I don't want to write twice.
     {
         "nvim-lua/plenary.nvim",
-        opt = {},
     },
 }

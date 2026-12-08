@@ -1,4 +1,4 @@
-local browser = require("core.config").browser
+local browser = require("core.config").browser or ""
 
 return {
     -- https://github.com/MeanderingProgrammer/render-markdown.nvim

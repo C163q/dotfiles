@@ -1,5 +1,7 @@
-local event_presets = require("core.config").event_presets
-local sidekick_config = require("core.config").sidekick
+local config = require("core.config")
+local event_presets = config.event_presets
+local sidekick_config = config.sidekick
+local neocodeium_config = config.neocodeium or {}
 
 return {
     -- https://github.com/monkoose/neocodeium
@@ -44,7 +46,7 @@ return {
                 { desc = "[AI completion] accept line suggestion", noremap = true }
             )
         end,
-        enabled = require("core.config").neocodeium.enable,
+        enabled = neocodeium_config.enable == true,
     },
 
     -- https://github.com/folke/sidekick.nvim

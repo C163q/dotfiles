@@ -64,7 +64,31 @@ If `XDG_CONFIG_HOME` is unset or empty, use `~/.config`.
 
 ## Configuration
 
-Edit [`config/lua/core/config.lua`](./config/lua/core/config.lua) to customize this configuration.
+Neovim uses the repository defaults out of the box. To customize them, run the
+following from the repository root.
+
+```sh
+cp -n nvim/config/config.example.lua nvim/config/config.local.lua
+```
+
+Open `nvim/config/config.local.lua`, uncomment the settings you want to change,
+and restart Neovim. Git ignores this file. Keep your settings inside `return { ... }`.
+Omitted settings inherit the defaults, including other fields in a nested table.
+Lists such as `treesitter.languages` replace the whole default list. Use `{}` to
+clear a list.
+
+If you previously edited `lua/core/config.lua`, move your custom values into
+`config.local.lua`. Use `search_ignore_case` for the search case setting.
+
+### Where settings live
+
+- [`lua/core/`](./config/lua/core/) contains editor options, general keymaps and
+  commands, and the [shared defaults](./config/lua/core/config_defaults.lua).
+- [`lua/plugins/`](./config/lua/plugins/) contains lazy.nvim plugin specs. Look
+  here for plugin defaults, mappings, and setup callbacks.
+- [`lua/config/`](./config/lua/config/) contains helpers used by those specs and
+  the [shared LSP setup](./config/lua/config/lsp/).
+- [`lsp/`](./config/lsp/) contains server definitions read by Neovim's built-in LSP client.
 
 ## FAQ
 

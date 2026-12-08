@@ -1,4 +1,4 @@
-local catppuccin_flavour = require("core.config").flavour
+local catppuccin_flavour = require("core.config").flavour or "mocha"
 
 return {
     -- https://github.com/catppuccin/nvim
@@ -126,7 +126,8 @@ return {
                     },
                 },
             })
-            vim.cmd.colorscheme("catppuccin-mocha")
+            local name = catppuccin_flavour == "auto" and "catppuccin" or "catppuccin-" .. catppuccin_flavour
+            vim.cmd.colorscheme(name)
         end,
     },
 }

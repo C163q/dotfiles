@@ -6,7 +6,8 @@
 # Plugin sources and version constraints are declared in the Lua configuration.
 nvim/config/lazy-lock.json
 
-# Local Neovim assets and legacy configurations.
+# Local Neovim overrides, assets, and legacy configurations.
+/nvim/config/config.local.lua
 nvim/config/assets/
 nvim/legacy/
 

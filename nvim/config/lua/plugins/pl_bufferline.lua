@@ -1,6 +1,13 @@
--- stylua: ignore start
-local user_config = require("core.config")
--- stylua: ignore end
+local config = require("core.config")
+local filter = vim.tbl_deep_extend("force", {
+    filetypes = { "neo-tree", "checkhealth", "grug-far", "grug-far-history", "sidekick_terminal" },
+    buftypes = { "terminal", "quickfix" },
+}, config.bufferline_filter or {})
+local icons = vim.tbl_extend("force", {
+    error = " ",
+    warn = " ",
+    info = " ",
+}, config.icon.bufferline or {})
 
 return {
     -- https://github.com/akinsho/bufferline.nvim
@@ -8,65 +15,62 @@ return {
     {
         "akinsho/bufferline.nvim",
         version = "*",
-        dependencies = "nvim-tree/nvim-web-devicons",
+        dependencies = { "nvim-tree/nvim-web-devicons", "catppuccin" },
         event = "VeryLazy",
-        opts = {
-            options = {
-                close_command = "bdelete! %d",
-                hover = {
-                    enabled = true,
-                    delay = 100,
-                    reveal = { "close" },
-                },
-                indicator = {
-                    style = "underline",
-                    icon = "_",
-                },
-                pick = {
-                    alphabet = "1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
-                },
-                diagnostics = "nvim_lsp",
-                diagnostics_indicator = function(count, level, diagnostics_dict, context)
-                    local bufferline_icon = require("core.config").icon.bufferline
-                    local s = ""
-                    for e, n in pairs(diagnostics_dict) do
-                        local sym = e == "error" and bufferline_icon.error
-                            or (e == "warning" and bufferline_icon.warn or bufferline_icon.info)
-                        s = s .. n .. sym
-                    end
-                    return s
-                end,
-                -- 左侧让出 nvim-tree 的位置
-                offsets = {
-                    {
-                        filetype = "neo-tree",
-                        text = "File Explorer",
-                        highlight = "Directory",
-                        text_align = "center",
+        opts = function()
+            return {
+                options = {
+                    close_command = "bdelete! %d",
+                    hover = {
+                        enabled = true,
+                        delay = 100,
+                        reveal = { "close" },
                     },
-                    {
-                        filetype = "sidekick_terminal",
-                        text = "Agent CLI",
-                        highlight = "Directory",
-                        text_align = "center",
+                    indicator = {
+                        style = "underline",
+                        icon = "_",
                     },
-                },
-                custom_filter = function(buf_number, buf_numbers)
+                    pick = {
+                        alphabet = "1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                    },
+                    diagnostics = "nvim_lsp",
+                    diagnostics_indicator = function(_, _, diagnostics)
+                        local parts = {}
+                        for _, severity in ipairs({ "error", "warning", "info", "hint", "other" }) do
+                            if diagnostics[severity] then
+                                local icon = severity == "warning" and icons.warn or icons[severity] or icons.info
+                                parts[#parts + 1] = diagnostics[severity] .. icon
+                            end
+                        end
+                        return table.concat(parts)
+                    end,
+                    -- Leave room for sidebars.
+                    offsets = {
+                        {
+                            filetype = "neo-tree",
+                            text = "File Explorer",
+                            highlight = "Directory",
+                            text_align = "center",
+                        },
+                        {
+                            filetype = "sidekick_terminal",
+                            text = "Agent CLI",
+                            highlight = "Directory",
+                            text_align = "center",
+                        },
+                    },
                     -- filter out filetypes you don't want to see
-                    local filetypes = user_config.bufferline_filter.filetypes
-                    local buftypes = user_config.bufferline_filter.buftypes
-
-                    if
-                        vim.tbl_contains(buftypes, vim.bo[buf_number].buftype)
-                        or vim.tbl_contains(filetypes, vim.bo[buf_number].filetype)
-                    then
-                        return false
-                    end
-                    return true
-                end,
-            },
-            highlights = require("catppuccin.special.bufferline").get_theme(),
-        },
+                    custom_filter = function(buf)
+                        local options = vim.bo[buf]
+                        return not (
+                            vim.list_contains(filter.buftypes, options.buftype)
+                            or vim.list_contains(filter.filetypes, options.filetype)
+                        )
+                    end,
+                },
+                highlights = require("catppuccin.special.bufferline").get_theme(),
+            }
+        end,
         keys = {
             -- Go to Next BufferLine when press ctrl+N
             -- Go to Prev BufferLine when press ctrl+B

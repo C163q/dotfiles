@@ -1,11 +1,13 @@
 local config = require("core.config")
 
-vim.api.nvim_create_user_command("ComplieCommandsFix", function()
-    vim.cmd('1,$s/"-ftree-loop-vectorize"/"-Rpass=loop-vectorize"/g')
-    vim.cmd('1,$s/"-flto=[0-9]*"/"-flto=auto"/g')
+local function fix_compile_commands()
+    vim.cmd('%s/"-ftree-loop-vectorize"/"-Rpass=loop-vectorize"/ge')
+    vim.cmd('%s/"-flto=[0-9]*"/"-flto=auto"/ge')
 
     vim.cmd("w")
-end, { nargs = 0 })
+end
+
+vim.api.nvim_create_user_command("CompileCommandsFix", fix_compile_commands, {})
 
 vim.api.nvim_create_augroup("ConfigIrreplaceableWindows", { clear = true })
 -- make windows impossible to be replaced
@@ -13,66 +15,13 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     group = "ConfigIrreplaceableWindows",
     pattern = "*",
     callback = function()
-        local filetypes_or = config.irreplaceable_windows.filetypes
-        local buftypes_or = config.irreplaceable_windows.buftypes
-        -- DO NOT put 'nofile' buftype HERE!!!!!!!!!!!!!!!!!!
-        -- or snacks.picker WILL OVERWRITE current file for 'winfixbuf' set.
-        if vim.tbl_contains(buftypes_or, vim.bo.buftype) or vim.tbl_contains(filetypes_or, vim.bo.filetype) then
-            vim.cmd("set winfixbuf")
+        local windows = config.irreplaceable_windows
+        if
+            vim.list_contains(windows.buftypes, vim.bo.buftype)
+            or vim.list_contains(windows.filetypes, vim.bo.filetype)
+        then
+            vim.wo.winfixbuf = true
         end
-    end,
-})
-
-vim.api.nvim_create_augroup("ConfigNvimUFOIgnore", { clear = true })
--- nvim-ufo ignore filetype
-vim.api.nvim_create_autocmd("FileType", {
-    group = "ConfigNvimUFOIgnore",
-    pattern = "*",
-    callback = function()
-        local buftype = config.ufo_plugin_ignore.buftypes
-        local filetype = config.ufo_plugin_ignore.filetypes
-        if vim.tbl_contains(buftype, vim.bo.buftype) or vim.tbl_contains(filetype, vim.bo.filetype) then
-            require("ufo").detach()
-            vim.wo.foldenable = false
-            vim.wo.foldcolumn = "0"
-        end
-    end,
-})
-
---[[
--- Prevent being truncated for noise 'view = mini'
-vim.api.nvim_create_autocmd({ 'BufWinEnter' }, {
-  group = curfile_augroup,
-  pattern = '*',
-  callback = function ()
-    vim.api.nvim_win_set_option(0, 'winhl', '')
-    -- vim.opt.signcolumn = 'yes' -- comment/delete this line fixes the problem!
-  end,
-})
---]]
-
-vim.api.nvim_create_augroup("ConfigWinEasyExitDapFloat", { clear = true })
--- make dap-float easy to exit
-vim.api.nvim_create_autocmd("FileType", {
-    group = "ConfigWinEasyExitDapFloat",
-    pattern = { "dap-float" },
-    callback = function()
-        local buffer_id = vim.fn.bufnr()
-        vim.api.nvim_create_autocmd("WinLeave", {
-            buffer = buffer_id,
-            callback = function()
-                vim.cmd("exit")
-            end,
-        })
-        vim.keymap.set("", "q", function()
-            vim.cmd("exit")
-        end, { buffer = buffer_id, noremap = true })
-        vim.keymap.set("", ".", function()
-            vim.cmd("exit")
-        end, { buffer = buffer_id, noremap = true })
-        vim.keymap.set("n", "<Esc>", function()
-            vim.cmd("exit")
-        end, { buffer = buffer_id, noremap = true })
     end,
 })
 
@@ -81,39 +30,58 @@ vim.api.nvim_create_augroup("ConfigWinEasyExitBufType", { clear = true })
 vim.api.nvim_create_autocmd("FileType", {
     group = "ConfigWinEasyExitBufType",
     pattern = "*",
-    callback = function()
-        local filetypes = config.easy_exit_windows.filetypes
-        local buftypes = config.easy_exit_windows.buftypes
-        if vim.tbl_contains(buftypes, vim.bo.buftype) or vim.tbl_contains(filetypes, vim.bo.filetype) then
-            local buffer_id = vim.fn.bufnr()
-            vim.keymap.set("n", "<Esc>", function()
-                vim.cmd("exit")
-            end, { buffer = buffer_id, noremap = true })
-            vim.keymap.set("", "q", function()
-                vim.cmd("exit")
-            end, { buffer = buffer_id, noremap = true })
+    callback = function(event)
+        local options = vim.bo[event.buf]
+        local windows = config.easy_exit_windows
+        if
+            vim.list_contains(windows.buftypes, options.buftype)
+            or vim.list_contains(windows.filetypes, options.filetype)
+        then
+            local map_opts = { buffer = event.buf, desc = "Close window" }
+            vim.keymap.set("n", "<Esc>", "<Cmd>close<CR>", map_opts)
+            vim.keymap.set("", "q", "<Cmd>close<CR>", map_opts)
         end
     end,
 })
 
--- Highlight trailing whitespaces
+-- Highlight trailing whitespace.
 -- inspired by [trim.nvim](https://github.com/cappyzawa/trim.nvim)
 if config.trailing_whitespace_highlight.enable then
-    local augroup = vim.api.nvim_create_augroup("ConfigTrailingWhitespaceHighlight", { clear = true })
-    vim.api.nvim_create_autocmd("FileType", {
-        group = augroup,
-        callback = function()
-            -- vim.bo.buftype == '' means normal file buffer, not terminal, quickfix, etc.
-            if
-                vim.bo.buftype == ""
-                and not vim.tbl_contains(config.trailing_whitespace_highlight.disabled_filetypes, vim.bo.filetype)
-            then
-                vim.fn.matchadd("ConfigTrailingWhitespace", "\\s\\+$")
+    local whitespace = config.trailing_whitespace_highlight
+    local group = "ConfigTrailingWhitespace"
+    local namespace = vim.api.nvim_create_namespace(group)
+    local pattern = vim.regex([[\s\+$]])
+
+    -- A plugin can change buffer options with autocommands disabled.
+    -- Check the buffer being drawn and keep marks only for this redraw.
+    vim.api.nvim_set_decoration_provider(namespace, {
+        on_win = function(_, _, buf)
+            local options = vim.bo[buf]
+            return options.buftype == "" and not vim.list_contains(whitespace.disabled_filetypes, options.filetype)
+        end,
+        on_line = function(_, _, buf, row)
+            local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1]
+            local start_col, end_col = pattern:match_str(line)
+            if start_col then
+                vim.api.nvim_buf_set_extmark(buf, namespace, row, start_col, {
+                    end_col = end_col,
+                    hl_group = group,
+                    priority = vim.hl.priorities.user,
+                    ephemeral = true,
+                })
             end
         end,
     })
-    vim.api.nvim_set_hl(0, "ConfigTrailingWhitespace", {
-        bg = config.trailing_whitespace_highlight.highlight_color,
-        ctermbg = config.trailing_whitespace_highlight.highlight_cterm_color,
+
+    local function set_highlight()
+        vim.api.nvim_set_hl(0, group, {
+            bg = whitespace.highlight_color,
+            ctermbg = whitespace.highlight_cterm_color,
+        })
+    end
+    vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("ConfigTrailingWhitespaceHighlight", { clear = true }),
+        callback = set_highlight,
     })
+    set_highlight()
 end

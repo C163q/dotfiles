@@ -1,4 +1,5 @@
-local event_presets = require("core.config").event_presets
+local config = require("core.config")
+local event_presets = config.event_presets
 
 return {
 
@@ -36,25 +37,16 @@ return {
     {
         "kevinhwang91/nvim-ufo",
         event = "VeryLazy",
-        -- event = { 'BufReadPost', 'BufNewFile' }, -- Don't Lazy load to enable specific autocommands
         dependencies = { "kevinhwang91/promise-async" },
         config = function()
-            -- Tell the server the capability of foldingRange,
-            -- Neovim hasn't added foldingRange to default capabilities, users must add it manually
-            --[[    Notes: Unnecessary for nvim 0.11+
-            local capabilities = vim.lsp.protocol.make_client_capabilities()
-            capabilities.textDocument.foldingRange = {
-                dynamicRegistration = false,
-                lineFoldingOnly = true
-            }
-            local language_servers = vim.lsp.get_clients() -- or list servers manually like {'gopls', 'clangd'}
-            for _, ls in ipairs(language_servers) do
-                require('lspconfig')[ls].setup({
-                    capabilities = capabilities
-                    -- you can add other fields for setting up lsp server in this table
-                })
+            local ignored = vim.tbl_deep_extend("force", {
+                filetypes = { "neo-tree", "notify", "snacks_dashboard" },
+                buftypes = {},
+            }, config.ufo_plugin_ignore or {})
+
+            local function ignored_buffer(filetype, buftype)
+                return vim.list_contains(ignored.filetypes, filetype) or vim.list_contains(ignored.buftypes, buftype)
             end
-            --]]
 
             local handler = function(virtText, lnum, endLnum, width, truncate)
                 local newVirtText = {}
@@ -86,7 +78,32 @@ return {
 
             require("ufo").setup({
                 fold_virt_text_handler = handler,
+                provider_selector = function(_, filetype, buftype)
+                    if ignored_buffer(filetype, buftype) then
+                        return ""
+                    end
+                end,
             })
+
+            local function hide_folds(win)
+                local buf = vim.api.nvim_win_get_buf(win)
+                if ignored_buffer(vim.bo[buf].filetype, vim.bo[buf].buftype) then
+                    vim.wo[win][0].foldenable = false
+                    vim.wo[win][0].foldcolumn = "0"
+                end
+            end
+
+            vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
+                group = vim.api.nvim_create_augroup("ConfigUfoWindows", { clear = true }),
+                callback = function(event)
+                    for _, win in ipairs(vim.fn.win_findbuf(event.buf)) do
+                        hide_folds(win)
+                    end
+                end,
+            })
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+                hide_folds(win)
+            end
         end,
     },
 

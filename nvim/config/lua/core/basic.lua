@@ -92,7 +92,7 @@ opt.laststatus = 3
 
 local user_config = require("core.config")
 opt.relativenumber = user_config.relative_line_number
-opt.ignorecase = user_config.search_ingore_case
+opt.ignorecase = user_config.search_ignore_case
 
 -- Override the 'ignorecase' option if the search pattern contains uppercase characters.
 opt.smartcase = true
@@ -109,5 +109,3 @@ opt.foldlevel = 99 -- Using ufo provider need a large value, feel free to decrea
 opt.foldlevelstart = 99
 opt.foldenable = true
 opt.foldmethod = "indent"
-
-opt.statuscolumn = [[%!v:lua.require'core.modify.snacks-statuscolumn'.get()]]

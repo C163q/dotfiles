@@ -1,6 +1,6 @@
 local user_config = require("core.config")
-local event_presets = require("core.config").event_presets
-local git_status_icon = require("core.config").icon.git_status
+local event_presets = user_config.event_presets
+local git_status_icon = user_config.icon.git_status
 
 return {
     -- https://github.com/nvim-neo-tree/neo-tree.nvim

@@ -1,5 +1,22 @@
-local event_presets = require("core.config").event_presets
-local treesitter_util = require("config.treesiiter")
+local config = require("core.config")
+local treesitter_util = require("config.treesitter")
+local event_presets = config.event_presets
+
+local treesitter_config = vim.tbl_deep_extend("force", {
+    -- Parser names from nvim-treesitter's supported languages list.
+    languages = {
+        -- stylua: ignore start
+        "rust", "javascript", "c", "lua", "cmake", "cpp", "json", "markdown", "python", "regex",
+        "yaml", "bash", "vim", "zig", "css", "html", "latex", "scss", "tsx", "vue", "go",
+        -- stylua: ignore end
+    },
+    features = {
+        indent = { enable = true, disable = {} },
+        -- Use clangd's highlighting for C and C++.
+        highlight = { enable = true, disable = { "c", "cpp" } },
+        fold = { enable = true },
+    },
+}, config.treesitter or {})
 
 return {
     -- https://github.com/nvim-treesitter/nvim-treesitter/tree/main
@@ -13,31 +30,19 @@ return {
         branch = "main",
         build = ":TSUpdate",
         config = function()
-            -- You do not need to call setup for nvim-treesitter to work using default values.
-            -- require("nvim-treesitter").setup()
-
             local treesitter = require("nvim-treesitter")
-            local treesitter_config = require("core.config").treesitter
-            local ensure_installed = treesitter_config.languages or {}
-
-            -- **Reference**: configuration inspired by `LazyVim`
             treesitter_util.get_installed(true)
 
-            -- install missing parsers
             local install = vim.tbl_filter(function(lang)
                 return not treesitter_util.have(lang)
-            end, ensure_installed or {})
+            end, treesitter_config.languages)
             if #install > 0 then
                 treesitter.install(install, { summary = true }):await(function()
-                    treesitter_util.get_installed(true) -- refresh the installed langs
+                    treesitter_util.get_installed(true)
                 end)
             end
 
-            -- require("nvim-treesitter").install(ensure_installed):wait(30000)
-
-            local features = treesitter_config.features or {}
-
-            -- enable highlight
+            local features = treesitter_config.features
             vim.api.nvim_create_autocmd("FileType", {
                 group = vim.api.nvim_create_augroup("ConfigTreesitter", { clear = true }),
                 callback = function(arg)
@@ -57,28 +62,13 @@ return {
                         pcall(vim.treesitter.start, arg.buf)
                     end
 
-                    -- vim.wo[{winid}][{bufnr}]:
-                    -- Get or set window-scoped options for the window with handle {winid} and
-                    -- buffer with number {bufnr}.
-                    --
-                    -- local winid = vim.api.nvim_get_current_win()
-                    -- vim.wo[winid].number = true    -- same as vim.wo.number = true
-                    --
-                    -- Note: only {bufnr} with value 0 (the current buffer in the window) is supported.
-
-                    -- vim.bo[{bufnr}]
-                    -- Get or set buffer-scoped options for the buffer with number {bufnr}.
-                    --
-                    -- local bufnr = vim.api.nvim_get_current_buf()
-                    -- vim.bo[bufnr].buflisted = true    -- same as vim.bo.buflisted = true
-
                     if enabled("indent", "indents") then
-                        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                        vim.bo[arg.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
                     end
 
-                    if enabled("folds", "folds") then
-                        vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-                        vim.wo.foldmethod = "expr"
+                    if arg.buf == vim.api.nvim_get_current_buf() and enabled("fold", "folds") then
+                        vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+                        vim.wo[0][0].foldmethod = "expr"
                     end
                 end,
             })
