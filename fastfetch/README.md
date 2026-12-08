@@ -1,31 +1,36 @@
 # Fastfetch configuration
 
-My personal [Fastfetch](https://github.com/fastfetch-cli/fastfetch) configuration.
+My [Fastfetch](https://github.com/fastfetch-cli/fastfetch) profiles for kitty and Windows Terminal.
 
-## Usage
+## Choose a profile
 
-Choose a configuration file from [`config/`](./config/) that matches your environment,
-then create a symlink named `config.jsonc` pointing to it.
+- kitty: [`config-kitty.jsonc`](./config/config-kitty.jsonc)
+- Windows Terminal with WSL: [`config-wsl.jsonc`](./config/config-wsl.jsonc)
 
-For example, to create a new `config.jsonc` symlink for WSL, run this command from this directory:
+Fastfetch looks for `config.jsonc` in its configuration directory. If you linked
+this directory during [setup](../README.md#setup), run the following here to
+select the kitty profile.
 
 ```sh
-ln -s config/config-wsl.jsonc config.jsonc
+ln -s config/config-kitty.jsonc config.jsonc
 ```
 
-## Images in Windows Terminal
+Both profiles look for their logo under `~/.config/fastfetch/custom/`. If you use a
+different installation path, update `logo.source` in the profile you choose.
 
-The [WSL configuration](./config/config-wsl.jsonc) uses a preconverted Sixel file
-and Fastfetch's `raw` logo type to display an image in Windows Terminal.
+## Image logo in Windows Terminal
 
-Preconversion is not required for every setup. Fastfetch also supports loading
-image files with the `sixel` logo type, as described in its
-[Windows Terminal instructions](https://github.com/fastfetch-cli/fastfetch#windows-terminal).
+The WSL profile sets `logo.type` to `raw`, so Fastfetch sends the bundled
+[`logo1.sixel`](./custom/logo1.sixel) to Windows Terminal as is. The image is
+already encoded as Sixel and needs no conversion at startup.
 
-For more details, see:
+To use a PNG directly, set `logo.type` to `sixel` and point `logo.source` to
+the image. On WSL, this requires a Fastfetch build with ImageMagick support.
+See the [Windows Terminal example](https://github.com/fastfetch-cli/fastfetch#windows-terminal)
+and the [Sixel logo options](https://github.com/fastfetch-cli/fastfetch/wiki/Logo-options#sixel).
 
-- [Fastfetch discussion #1243](https://github.com/fastfetch-cli/fastfetch/discussions/1243)
-- [Sixel logo options](https://github.com/fastfetch-cli/fastfetch/wiki/Logo-options#sixel)
+See [Fastfetch discussion #1243](https://github.com/fastfetch-cli/fastfetch/discussions/1243)
+for troubleshooting tips.
 
 ## Credits
 
