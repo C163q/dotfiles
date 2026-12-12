@@ -1,201 +1,183 @@
 # Neovim configuration
 
-My personal [Neovim](https://github.com/neovim/neovim) configuration.
+I use [Neovim](https://github.com/neovim/neovim) with Catppuccin and
+[lazy.nvim](./config/lua/config/lazy.lua). The default leader key is Space.
 
 ## Requirements
 
 - Neovim 0.11 or later
-- `curl`
-- `git`
-- A C compiler
-- `debugpy`
-- `wget`
-- `unzip`
-- `tar`
-- `gzip`
+- Git, a C compiler, `pkg-config`, and `libuv`
+- `curl`, `wget`, `unzip`, `tar`, and `gzip`
 - [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter)
-- Node.js 20 or later
-- [`ripgrep`](https://github.com/BurntSushi/ripgrep)
-- `lua`
-- `julia`
-- `sqlite3`
-- `rust-analyzer` (install outside Mason, as recommended by rustaceanvim)
-  - See [rustaceanvim's Mason documentation](https://github.com/mrcjkb/rustaceanvim?tab=readme-ov-file#masonnvim-and-nvim-lspconfig) for more information.
-  - For installation instructions, see the [rust-analyzer book](https://rust-analyzer.github.io/book/rust_analyzer_binary.html#rustup).
-- `pkg-config`
-- `npm`
-- `luarocks`
-- `lazygit`
-- `fd`
-- `jq`
-- `yarn`
-- `libuv`
-- `xdg-utils` (WSL)
-- `vectorcode` (`uv tool install vectorcode`)
-- `pylatexenc` (optional)
-- `ast-grep` (optional)
-- `pdflatex` (optional, for `snacks.image`)
-- `mmdc` (optional, for `snacks.image`)
-- `chafa` (optional, for `snacks.dashboard`)
+- Node.js 20 or later, `npm`, and `yarn`
+- `lua`, `luarocks`, `julia`, and `sqlite3`
+- [ripgrep](https://github.com/BurntSushi/ripgrep), `fd`, `jq`, and `lazygit`
+- `vectorcode` (install with `uv tool install vectorcode`)
+- `xdg-utils` on WSL
 
-Install the following tools manually through Mason:
+### Rust
 
-- `cpptools`
-- `debugpy`
-- `codelldb`
-- `stylua`
-- `isort`
-- `black`
+Install [rust-analyzer](https://rust-analyzer.github.io/book/rust_analyzer_binary.html#rustup)
+and `rustfmt` with `rustup`. [rustaceanvim recommends installing rust-analyzer
+outside Mason](https://github.com/mrcjkb/rustaceanvim?tab=readme-ov-file#masonnvim-and-nvim-lspconfig).
 
-Install `rustfmt` through `rustup`.
+### Translation
 
-The translation plugins have the following additional dependencies:
+- For offline English-to-Chinese lookup, save the [ECDICT](https://github.com/skywind3000/ECDICT)
+  database as `~/Documents/dict/ultimate.db`.
+- For online translation, install [translate-shell](https://github.com/soimort/translate-shell).
+- For pronunciation playback in Trans.nvim (`auto_play`), install `festival` and
+  `festvox-kallpc16k` (optional).
 
-- [English-to-Chinese dictionary database](https://github.com/skywind3000/ECDICT).
-  Place the database file at `${HOME}/Documents/dict/ultimate.db`.
-- `festival` and `festvox-kallpc16k` (optional, for Trans.nvim's `auto_play` feature)
-- [translate-shell](https://github.com/soimort/translate-shell)
+### Optional tools
+
+- `pdflatex` and `mmdc` for `snacks.image`
+- `chafa` for `snacks.dashboard`
+- `pylatexenc` and `ast-grep`
 
 ## Setup
 
-Symlink the [`config/`](./config/) directory to `${XDG_CONFIG_HOME}/nvim`.
+[setup.sh](../setup.sh) links [`nvim/config/`](./config/) to
+`${XDG_CONFIG_HOME:-$HOME/.config}/nvim`. If you only want the Neovim
+configuration, create that symlink yourself.
 
-If `XDG_CONFIG_HOME` is unset or empty, use `~/.config`.
+On first launch, lazy.nvim installs the plugins. Run `:Mason` to install
+`cpptools`, `debugpy`, `codelldb`, `stylua`, `isort`, and `black`.
 
 ## Configuration
 
-Neovim uses the repository defaults out of the box. To customize them, run the
-following from the repository root.
+To override the defaults, run this command from the repository root. It copies
+the [template](./config/config.example.lua) to `config.local.lua`, which Git ignores.
 
 ```sh
 cp -n nvim/config/config.example.lua nvim/config/config.local.lua
 ```
 
-Open `nvim/config/config.local.lua`, uncomment the settings you want to change,
-and restart Neovim. Git ignores this file. Keep your settings inside `return { ... }`.
-Omitted settings inherit the defaults, including other fields in a nested table.
-Lists such as `treesitter.languages` replace the whole default list. Use `{}` to
-clear a list.
+In `config.local.lua`, uncomment the settings you want to change, then restart
+Neovim. This example turns off relative line numbers and limits automatic
+Tree-sitter parser installation to Lua and Rust.
 
-If you previously edited `lua/core/config.lua`, move your custom values into
-`config.local.lua`. Use `search_ignore_case` for the search case setting.
+```lua
+return {
+    relative_line_number = false,
+    treesitter = { languages = { "lua", "rust" } },
+}
+```
 
-### Where settings live
+Neovim keeps the defaults for any settings you leave out. Here,
+`treesitter.features` keeps its defaults, but `languages` replaces the whole
+list. Use `languages = {}` to skip automatic parser installation.
 
-- [`lua/core/`](./config/lua/core/) contains editor options, general keymaps and
-  commands, and the [shared defaults](./config/lua/core/config_defaults.lua).
-- [`lua/plugins/`](./config/lua/plugins/) contains lazy.nvim plugin specs. Look
-  here for plugin defaults, mappings, and setup callbacks.
-- [`lua/config/`](./config/lua/config/) contains helpers used by those specs and
-  the [shared LSP setup](./config/lua/config/lsp/).
-- [`lsp/`](./config/lsp/) contains server definitions read by Neovim's built-in LSP client.
+### Where to find settings
+
+| Setting | File or directory |
+| --- | --- |
+| Shared defaults | [`lua/core/config_defaults.lua`](./config/lua/core/config_defaults.lua) |
+| Editor options, keymaps, and commands | [`basic.lua`](./config/lua/core/basic.lua), [`keymap.lua`](./config/lua/core/keymap.lua), [`command.lua`](./config/lua/core/command.lua) |
+| Plugin defaults and keymaps | [`lua/plugins/`](./config/lua/plugins/) |
+| Plugin helpers and shared LSP setup | [`lua/config/`](./config/lua/config/), [`lua/config/lsp/`](./config/lua/config/lsp/) |
+| Language server definitions | [`lsp/`](./config/lsp/) |
 
 ## FAQ
 
-1. **Q**: The clipboard does not work in WSL.
+### Why can't Neovim find `clip.exe` in WSL?
 
-   **A**: See the discussion in [Neovim issue #12092](https://github.com/neovim/neovim/issues/12092).
+I had disabled Windows `PATH` imports in WSL, so Neovim couldn't find `clip.exe`.
+I fixed it by linking `~/.local/bin/clip.exe` to
+`/mnt/c/Windows/System32/clip.exe`. Make sure `~/.local/bin` is on your WSL
+`PATH`. See [Neovim #12092](https://github.com/neovim/neovim/issues/12092).
 
-   In my previous WSL setup, I disabled importing the Windows `PATH`, so Neovim could not find `clip.exe`.
-   My workaround is to create a symlink at `~/.local/bin/clip.exe` pointing to
-   `/mnt/c/Windows/System32/clip.exe`, with `~/.local/bin` on my WSL `PATH`.
+If running a Windows executable gives you an `Exec format error`, see the
+[WSL interoperability workarounds](https://github.com/microsoft/WSL/issues/8952#issuecomment-1568212651).
 
-   If Windows executables fail to run in WSL with an `Exec format error`, see the
-   [WSL interoperability issue and workarounds](https://github.com/microsoft/WSL/issues/8952#issuecomment-1568212651).
+### How do I reopen a file with the right encoding?
 
-2. **Q**: Neovim opens a file with the wrong file encoding.
+Use `:e ++enc=utf-8` to reopen the current file as UTF-8. Replace `utf-8` with
+the file's encoding if needed.
 
-   **A**: Neovim attempts to detect the file encoding, but detection can fail.
+If Neovim marks the buffer as read-only, `:set noreadonly` clears the flag.
 
-   Use `:e ++enc=utf-8` to reopen the current file using UTF-8.
+### How do I set Cargo features per project?
 
-   If the buffer is marked as read-only, use `:set noreadonly` to clear that flag.
+I use [rustaceanvim with codesettings.nvim](https://github.com/mrjones2014/codesettings.nvim#rustaceanvim)
+to load [`cargo.features`](https://rust-analyzer.github.io/book/configuration.html#cargo.features)
+from `.vscode/settings.json` in the project root.
 
-3. **Q**: How can I enable different Cargo features for different Rust projects?
+```json
+{
+  "rust-analyzer.cargo.features": ["feature_a", "feature_b"]
+}
+```
 
-   **A**: Set
-   [`cargo.features`](https://rust-analyzer.github.io/book/configuration.html#cargo.features)
-   for each project using one of the following approaches.
+Use feature names from `Cargo.toml`, or set `"rust-analyzer.cargo.features"` to
+`"all"` to enable every feature. To disable the default features, set
+`"rust-analyzer.cargo.noDefaultFeatures"` to `true`.
 
-   **Using rustaceanvim and codesettings.nvim (current setup)**
+<details>
+<summary>Alternatives for reference</summary>
 
-   This configuration uses rustaceanvim to manage rust-analyzer and codesettings.nvim
-   to load project-local settings. Create `.vscode/settings.json` in your project root
-   with VS Code-style keys:
+**Project-local Lua configuration**
 
-   ```json
-   {
-     "rust-analyzer.cargo.features": ["feature_a", "feature_b"]
-   }
-   ```
+Set `vim.o.exrc = true` in your Neovim configuration and put the settings in
+`.nvim.lua` at the project root. Neovim asks whether to trust the file before
+running it.
 
-   Replace the example feature names with features defined in your project's `Cargo.toml`.
-   Set `"rust-analyzer.cargo.features"` to `"all"` to enable all features.
-   Default features remain enabled unless `"rust-analyzer.cargo.noDefaultFeatures"` is `true`.
+```lua
+vim.lsp.config('rust_analyzer', {
+    settings = {
+        ['rust-analyzer'] = {
+            cargo = {
+                features = { "feature_a", "feature_b" },
+            }
+        }
+    }
+})
+```
 
-   See [codesettings.nvim's rustaceanvim integration](https://github.com/mrjones2014/codesettings.nvim#rustaceanvim)
-   for details on loading these settings.
+**Custom JSON loader**
 
-   **Alternative 1: Project-local Lua configuration**
+The `on_new_config` callback below reads `rust-analyzer.json` from the project
+root and merges it into the server settings.
 
-   Enable `vim.o.exrc = true` in your Neovim configuration, then add project-specific
-   settings to a `.nvim.lua` file in your project root. For example:
+```lua
+vim.lsp.config('rust_analyzer', {
+    on_new_config = function(new_config, new_root_dir)
+        local json_path = new_root_dir .. "/rust-analyzer.json"
+        local f = io.open(json_path, "r")
+        if f then
+            local content = f:read("*a")
+            f:close()
+            local ok, custom_settings = pcall(vim.json.decode, content)
+            if ok then
+                new_config.settings = vim.tbl_deep_extend("force", new_config.settings or {}, custom_settings)
+            end
+        end
+    end,
+    settings = {
+        ["rust-analyzer"] = {
+            cargo = { features = {} }   -- default value
+        }
+    }
+})
+```
 
-   ```lua
-   vim.lsp.config('rust_analyzer', {
-       settings = {
-           ['rust-analyzer'] = {
-               cargo = {
-                   features = { "feature_a", "feature_b" },
-               }
-           }
-       }
-   })
-   ```
+</details>
 
-   Neovim will ask whether to trust the file before executing it.
+### Why does Mason fail to install npm packages?
 
-   **Alternative 2: Custom JSON loader**
+If you use a proxy, check that `HTTPS_PROXY` points to the right port.
+In my case, the proxy had moved from `127.0.0.1:7890` to `127.0.0.1:7897`.
 
-   Add logic to the global `rust_analyzer.lua` configuration to read a project-local
-   JSON file, such as `rust-analyzer.json`, and merge its contents into the LSP settings.
-   For example:
+See [Mason #1670](https://github.com/mason-org/mason.nvim/issues/1670) and the
+[GitHub Community discussion on npm configuration](https://github.com/orgs/community/discussions/169704).
 
-   ```lua
-   vim.lsp.config('rust_analyzer', {
-       on_new_config = function(new_config, new_root_dir)
-           local json_path = new_root_dir .. "/rust-analyzer.json"
-           local f = io.open(json_path, "r")
-           if f then
-               local content = f:read("*a")
-               f:close()
-               local ok, custom_settings = pcall(vim.json.decode, content)
-               if ok then
-                   new_config.settings = vim.tbl_deep_extend("force", new_config.settings or {}, custom_settings)
-               end
-           end
-       end,
-       settings = {
-           ["rust-analyzer"] = {
-               cargo = { features = {} }   -- default value
-           }
-       }
-   })
-   ```
+### How do I get `:MarkdownPreview` working in WSL?
 
-4. **Q**: Mason fails to install npm packages.
-
-   **A**: See reports of installation failures in [Mason issue #1670](https://github.com/mason-org/mason.nvim/issues/1670).
-
-   This can also happen if npm is misconfigured. See this [GitHub Community discussion](https://github.com/orgs/community/discussions/169704).
-   For example, `HTTPS_PROXY` may point to the wrong port, such as `127.0.0.1:7890` instead of `127.0.0.1:7897`.
-
-5. **Q**: Errors occur when running `:MarkdownPreview` in WSL.
-
-   **A**: Install `xdg-utils`. See [markdown-preview.nvim issue #199](https://github.com/iamcco/markdown-preview.nvim/issues/199).
-
-   You may also need to create a symlink to `cmd.exe` in a directory on your `PATH`.
+Install `xdg-utils`. You may also need to symlink `cmd.exe` into a directory
+on your WSL `PATH`. See [markdown-preview.nvim #199](https://github.com/iamcco/markdown-preview.nvim/issues/199).
 
 ## Credits
 
-See the [Fastfetch README](../fastfetch/README.md) and the [main README](../README.md) for more information.
+The [status column](./config/lua/config/snacks/statuscolumn.lua) is adapted from
+[snacks.nvim](../README.md#credits). The [Fastfetch README](../fastfetch/README.md#credits)
+links to the original artwork.

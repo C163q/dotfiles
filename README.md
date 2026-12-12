@@ -1,12 +1,34 @@
 # Dotfiles
 
-My personal dotfiles.
+My shell, editor, and terminal settings.
+
+## Setup
+
+Run [`setup.sh`](./setup.sh) from the repository root.
+
+```sh
+bash setup.sh
+```
+
+The script creates the [symlinks](#file-locations) and installs Oh My Zsh and
+Powerlevel10k if needed. It skips links that already point to the right place.
+If a destination is in use, the script stops before making any changes. Move
+the conflicting file, directory, or symlink aside and rerun the script.
+
+- [Neovim](./nvim/README.md) — install developer tools and customize the defaults.
+- [Zsh](./zsh/README.md) — set environment variables and load local scripts.
+- [Fastfetch](./fastfetch/README.md) — choose a profile for kitty or Windows Terminal.
+- [Yazi](./yazi/README.md) — install plugins and set up bookmarks.
+- [kitty](./kitty/keymap.md) — look up keyboard shortcuts.
+
+For Vim, run `:PlugInstall`, then run `./install.py` in
+`vim/.vim/plugged/youcompleteme/`. The [YouCompleteMe installation guide](https://github.com/ycm-core/YouCompleteMe/wiki/Full-Installation-Guide)
+covers language-specific options.
 
 ## File locations
 
-If `XDG_CONFIG_HOME` is unset or empty, use `~/.config` for the destinations below.
-
-Create symbolic links at the destinations listed below, pointing to the corresponding files or directories in this repository.
+For a manual install, point each destination symlink at its source in this
+repository. `XDG_CONFIG_HOME` defaults to `~/.config` if unset or empty.
 
 | Source | Destination |
 | --- | --- |
@@ -19,47 +41,20 @@ Create symbolic links at the destinations listed below, pointing to the correspo
 | [.zshenv](./zsh/.zshenv) | `~/.zshenv` |
 | [Zsh configuration](./zsh/config/) | `${XDG_CONFIG_HOME}/zsh` |
 | [Yazi configuration](./yazi/) | `${XDG_CONFIG_HOME}/yazi` |
-| [Kitty configuration](./kitty/) | `${XDG_CONFIG_HOME}/kitty` |
-
-## Setup
-
-Run [`setup.sh`](./setup.sh) with Bash from the repository root:
-
-```sh
-bash setup.sh
-```
-
-The script creates the symbolic links listed in [File locations](#file-locations)
-and installs shell dependencies as needed.
-Existing links to the correct sources and existing installations are left in place.
-If a destination conflicts with an existing file, directory, or symlink, the script
-stops and reports the path. Move the conflicting item aside and rerun the script.
-
-Then complete the application-specific setup:
-
-- Vim:
-  - Open Vim and run `:PlugInstall` to install plugins.
-  - Change to `vim/.vim/plugged/youcompleteme/` and run `./install.py`.
-    For language-specific installation instructions, see the [Full Installation Guide](https://github.com/ycm-core/YouCompleteMe/wiki/Full-Installation-Guide).
-- Neovim: See the [Neovim README](./nvim/README.md) for setup instructions.
-- Yazi: See the [Yazi README](./yazi/README.md) for setup instructions.
-- Fastfetch: See the [Fastfetch README](./fastfetch/README.md) for setup instructions.
-- Zsh: See the [Zsh README](./zsh/README.md) for dependencies and configuration details.
+| [kitty configuration](./kitty/) | `${XDG_CONFIG_HOME}/kitty` |
 
 ## Tests
 
-Run the regression tests from the repository root with Python 3, Git, Bash, and Zsh installed:
+The tests require Python 3, Git, Bash, and Zsh. Run them from the repository root.
 
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-The tests use temporary home directories and local Git repositories, without network downloads.
+The tests run offline in temporary home directories with local Git repositories.
 
 ## Credits
 
-This project incorporates code from the following open-source project:
-
-- [folke/snacks.nvim](https://github.com/folke/snacks.nvim) by [folke](https://github.com/folke) -
-  licensed under [Apache-2.0](http://www.apache.org/licenses/LICENSE-2.0). For more information,
-  see [the modified file](./nvim/config/lua/config/snacks/statuscolumn.lua).
+I adapted the [Neovim status column](./nvim/config/lua/config/snacks/statuscolumn.lua)
+from [snacks.nvim](https://github.com/folke/snacks.nvim) by [folke](https://github.com/folke),
+licensed under [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0).

@@ -7,22 +7,22 @@ My [Fastfetch](https://github.com/fastfetch-cli/fastfetch) profiles for kitty an
 - kitty: [`config-kitty.jsonc`](./config/config-kitty.jsonc)
 - Windows Terminal with WSL: [`config-wsl.jsonc`](./config/config-wsl.jsonc)
 
-Fastfetch looks for `config.jsonc` in its configuration directory. If you linked
-this directory during [setup](../README.md#setup), run the following here to
-select the kitty profile.
+After [setup](../README.md#setup), link `config.jsonc` to the profile you want.
+For kitty, run this command from the repository's `fastfetch/` directory.
 
 ```sh
 ln -s config/config-kitty.jsonc config.jsonc
 ```
 
-Both profiles look for their logo under `~/.config/fastfetch/custom/`. If you use a
-different installation path, update `logo.source` in the profile you choose.
+For WSL, use `config/config-wsl.jsonc` in the same command. Both profiles
+look for the logo in `~/.config/fastfetch/custom/`. If you keep the images
+elsewhere, update `logo.source`.
 
 ## Image logo in Windows Terminal
 
-The WSL profile sets `logo.type` to `raw`, so Fastfetch sends the bundled
-[`logo1.sixel`](./custom/logo1.sixel) to Windows Terminal as is. The image is
-already encoded as Sixel and needs no conversion at startup.
+The WSL profile uses `logo.type = "raw"` to send [`logo1.sixel`](./custom/logo1.sixel)
+straight to Windows Terminal. The image is already in Sixel format, so
+Fastfetch skips the conversion at startup.
 
 To use a PNG directly, set `logo.type` to `sixel` and point `logo.source` to
 the image. On WSL, this requires a Fastfetch build with ImageMagick support.
@@ -34,4 +34,4 @@ for troubleshooting tips.
 
 ## Credits
 
-See [`custom/credit.md`](./custom/credit.md) for image credits and links to the original sources.
+[Artists and original artwork](./custom/credit.md)

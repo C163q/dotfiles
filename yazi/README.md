@@ -5,8 +5,8 @@ pane borders, and bookmark shortcuts.
 
 ## Setup
 
-Install Yazi and the matching version of its `ya` command-line tool. The
-[repository setup](../README.md#setup) links this directory to
+Install Yazi and the matching version of `ya`. The
+[setup script](../setup.sh) links this directory to
 `${XDG_CONFIG_HOME:-$HOME/.config}/yazi`.
 
 From the repository root, initialize the `whoosh.yazi` Git submodule.
@@ -15,29 +15,29 @@ From the repository root, initialize the `whoosh.yazi` Git submodule.
 git submodule update --init -- yazi/plugins/whoosh.yazi
 ```
 
-Once the configuration is linked, install Dracula and `full-border.yazi` at
-the revisions recorded in [`package.toml`](./package.toml).
+Next, install the versions of Dracula and `full-border.yazi` listed in
+[`package.toml`](./package.toml).
 
 ```sh
 ya pkg install
 ```
 
-Run `ya pkg upgrade` when you want to update those packages. The
-[Yazi setup script](./setup.sh) runs both commands in order.
+To update both packages, run `ya pkg upgrade`. [`yazi/setup.sh`](./setup.sh)
+runs `install` and then `upgrade`.
 
 ## Bookmark shortcuts
 
-Press the keys in each sequence one at a time.
+Press `.` followed by a second key.
 
-| Keys | Action |
+| Second key | Action |
 | --- | --- |
-| `.` then `.` | Open the bookmark menu. |
-| `.` then `,` | Search bookmarks with `fzf`. |
-| `.` then `A` | Bookmark the current directory. |
+| `.` | Open the bookmark menu. |
+| `,` | Search bookmarks with [`fzf`](https://github.com/junegunn/fzf) (requires a separate install). |
+| `a` | Bookmark the highlighted file or directory. |
+| `A` | Bookmark the current directory. |
 
-Install [`fzf`](https://github.com/junegunn/fzf) to use fuzzy search. See
-[`keymap.toml`](./keymap.toml) for the full set of shortcuts and
-[`init.lua`](./init.lua) for preset bookmarks and the bookmark storage path.
+[`keymap.toml`](./keymap.toml) lists all bookmark shortcuts.
+[`init.lua`](./init.lua) defines the preset bookmarks and where Yazi saves yours.
 
 ## Credits
 
