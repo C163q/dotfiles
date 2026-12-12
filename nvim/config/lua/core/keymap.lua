@@ -350,3 +350,9 @@ vim.keymap.set({ "n" }, "<M-Down>", "<C-w><Down>", {
     noremap = true,
     desc = "Move to lower window",
 })
+
+-- :h multicursor
+vim.keymap.set("n", "<leader>vm", function()
+    local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+end, { desc = "Clear multicursors" })
