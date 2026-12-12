@@ -16,10 +16,13 @@ return {
             -- {"3rd/image.nvim", opts = {}}, -- Optional image support in preview window: See `# Preview Mode` for more information
         },
         lazy = false, -- neo-tree will lazily load itself
-        config = {
-            -- fill any relevant options here
+        opts = {
             close_if_last_window = false,
             enable_git_status = true,
+            window = {
+                position = "left",
+                width = 0.18,
+            },
             default_component_configs = {
                 git_status = {
                     symbols = {
@@ -35,10 +38,6 @@ return {
                         staged = git_status_icon.staged,
                         conflict = git_status_icon.conflict,
                     },
-                },
-                window = {
-                    position = "left",
-                    width = 0.18,
                 },
             },
         },

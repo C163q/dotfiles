@@ -5,8 +5,8 @@ I use [Neovim](https://github.com/neovim/neovim) with Catppuccin and
 
 ## Requirements
 
-- Neovim 0.11 or later
-- Git, a C compiler, `pkg-config`, and `libuv`
+- Neovim 0.12 or later
+- Git, Make, a C compiler, `pkg-config`, and `libuv`
 - `curl`, `wget`, `unzip`, `tar`, and `gzip`
 - [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter)
 - Node.js 20 or later, `npm`, and `yarn`
@@ -24,7 +24,9 @@ outside Mason](https://github.com/mrcjkb/rustaceanvim?tab=readme-ov-file#masonnv
 ### Translation
 
 - For offline English-to-Chinese lookup, save the [ECDICT](https://github.com/skywind3000/ECDICT)
-  database as `~/Documents/dict/ultimate.db`.
+  database as `~/Documents/dict/ultimate.db`. If you only use Trans.nvim
+  offline, put `[]` in `~/Documents/dict/Trans.json` for an empty list of
+  online backends.
 - For online translation, install [translate-shell](https://github.com/soimort/translate-shell).
 - For pronunciation playback in Trans.nvim (`auto_play`), install `festival` and
   `festvox-kallpc16k` (optional).
@@ -34,6 +36,8 @@ outside Mason](https://github.com/mrcjkb/rustaceanvim?tab=readme-ov-file#masonnv
 - `pdflatex` and `mmdc` for `snacks.image`
 - `chafa` for `snacks.dashboard`
 - `pylatexenc` and `ast-grep`
+- `gvfs` for `gio trash --list` on Linux. If GIO can't list the trash,
+  Neo-tree uses its built-in Freedesktop trash support.
 
 ## Setup
 
