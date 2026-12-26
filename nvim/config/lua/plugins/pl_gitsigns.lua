@@ -8,6 +8,7 @@ return {
         event = event_presets.start_edit,
         opts = {
             sign_priority = 100,
+            numhl = true,
             signs = {
                 add = { text = "▎" },
                 change = { text = "▎" },
