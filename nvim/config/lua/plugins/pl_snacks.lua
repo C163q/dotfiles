@@ -210,6 +210,13 @@ return {
                 desc = "File Grep",
             },
             {
+                "<leader>fG",
+                function()
+                    Snacks.picker.resume("grep")
+                end,
+                desc = "Resume Last Grep",
+            },
+            {
                 "<leader>fe",
                 function()
                     Snacks.explorer()
@@ -391,6 +398,13 @@ return {
                     Snacks.picker.resume()
                 end,
                 desc = "Resume Last Picker",
+            },
+            {
+                "<leader>fR",
+                function()
+                    require("config.snacks.picker_history").open()
+                end,
+                desc = "Picker History",
             },
             {
                 "<leader>eu",
