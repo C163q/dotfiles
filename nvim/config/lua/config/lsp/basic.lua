@@ -255,52 +255,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
         -- obtain LSP client
         local client = vim.lsp.get_client_by_id(event.data.client_id)
 
-        -- ###################
-        -- #  basic keymaps  #
-        -- ###################
-
-        --[[ Use picker for better UI
-        vim.keymap.set("n", "gd", vim.lsp.buf.definition, {
-            buffer = event.buf,
-            noremap = true,
-            desc = "Go to definition",
-        })
-
-        vim.keymap.set("n", "gD", vim.lsp.buf.declaration, {
-            buffer = event.buf,
-            noremap = true,
-            desc = "Go to declaration",
-        })
-        --]]
-
-        vim.keymap.set("n", "gF", function()
-            local org_path = vim.api.nvim_buf_get_name(0)
-
-            -- Go to definition:
-            vim.api.nvim_command("normal gd")
-
-            -- Wait LSP server response
-            vim.wait(100, function()
-                return true
-            end)
-
-            local new_path = vim.api.nvim_buf_get_name(0)
-            if not (org_path == new_path) then
-                -- Create a new tab for the original file
-                vim.api.nvim_command("0tabnew %")
-
-                -- Restore the cursor position
-                vim.api.nvim_command("b " .. org_path)
-                vim.api.nvim_command('normal! `"')
-
-                -- Switch to the original tab
-                vim.api.nvim_command("normal! gt")
-            end
-        end, {
-            noremap = true,
-            desc = "Go to definition in a new TAB",
-        })
-
         -- #################
         -- #  diagnostics  #
         -- #################
@@ -334,17 +288,5 @@ vim.api.nvim_create_autocmd("LspAttach", {
             })
         end
         --]]
-
-        -- ##############################
-        -- #  offloads upon detachment  #
-        -- ##############################
-        vim.api.nvim_create_autocmd("LspDetach", {
-            group = vim.api.nvim_create_augroup("ConfigLSPDetachCleanUp", { clear = true }),
-            ---@diagnostic disable-next-line: unused-local
-            callback = function(detach_event)
-                -- vim.lsp.buf.clear_references()
-                -- vim.api.nvim_clear_autocmds({ group = 'LSPDocumentHighlightToggle', buffer = detach_event.buf })
-            end,
-        })
     end,
 })

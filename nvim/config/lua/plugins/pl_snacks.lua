@@ -11,6 +11,44 @@ local snacks_buffer_picker_cfg = {
 
 local config = require("core.config")
 
+local function definition_in_tab()
+    Snacks.picker.lsp_definitions({ confirm = { action = "jump", cmd = "tab" } })
+end
+
+local function setup_definition_keymap()
+    local group = vim.api.nvim_create_augroup("ConfigSnacksDefinition", { clear = true })
+    local method = vim.lsp.protocol.Methods.textDocument_definition
+    vim.api.nvim_create_autocmd("LspAttach", {
+        group = group,
+        callback = function(event)
+            local client = vim.lsp.get_client_by_id(event.data.client_id)
+            if client and client:supports_method(method, event.buf) then
+                vim.keymap.set("n", "gF", definition_in_tab, {
+                    buffer = event.buf,
+                    desc = "Go to definition in a new tab",
+                })
+            end
+        end,
+    })
+
+    vim.api.nvim_create_autocmd("LspDetach", {
+        group = group,
+        callback = function(event)
+            -- The departing client can still appear in get_clients during LspDetach.
+            for _, client in ipairs(vim.lsp.get_clients({ bufnr = event.buf, method = method })) do
+                if client.id ~= event.data.client_id then
+                    return
+                end
+            end
+            for _, map in ipairs(vim.api.nvim_buf_get_keymap(event.buf, "n")) do
+                if map.lhs == "gF" and map.callback == definition_in_tab then
+                    vim.keymap.del("n", "gF", { buffer = event.buf })
+                end
+            end
+        end,
+    })
+end
+
 return {
     -- https://github.com/folke/snacks.nvim
     -- snacks.nvim: A collection of small QoL plugins for Neovim.
@@ -109,6 +147,7 @@ return {
         },
         config = function(_, opts)
             require("snacks").setup(opts)
+            setup_definition_keymap()
             if opts.statuscolumn.enabled then
                 vim.o.statuscolumn = [[%!v:lua.require'config.snacks.statuscolumn'.get()]]
             end
