@@ -33,4 +33,37 @@ return {
         end,
         ft = { "markdown" },
     },
+
+    -- https://github.com/tadmccorkle/markdown.nvim
+    -- markdown.nvim: Tools for working with markdown files in Neovim.
+    {
+        "tadmccorkle/markdown.nvim",
+        ft = "markdown",
+        opts = {
+            mappings = {
+                link_follow = "gd",
+                inline_surround_toggle = false,
+                inline_surround_toggle_line = false,
+                inline_surround_delete = false,
+                inline_surround_change = false,
+                link_add = false,
+                go_curr_heading = false,
+                go_parent_heading = false,
+                go_next_heading = false,
+                go_prev_heading = false,
+            },
+            link = {
+                paste = { enable = false },
+            },
+            hooks = {
+                follow_link = function(opts, fallback)
+                    if opts.kind == "path" and opts.path_type == "missing" and opts.is_markdown then
+                        vim.cmd.edit(vim.fn.fnameescape(opts.path))
+                        return
+                    end
+                    fallback()
+                end,
+            },
+        },
+    },
 }
