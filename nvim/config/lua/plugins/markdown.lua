@@ -17,6 +17,7 @@ return {
         version = "*",
     },
 
+    --[[
     -- https://github.com/iamcco/markdown-preview.nvim
     -- markdown-preview.nvim: Markdown Preview for (Neo)vim
     {
@@ -32,6 +33,20 @@ return {
             vim.g.mkdp_browser = browser
         end,
         ft = { "markdown" },
+    },
+    --]]
+
+    -- https://github.com/brianhuster/live-preview.nvim
+    -- Preview Markdown files in the browser and follow links between them.
+    {
+        "brianhuster/live-preview.nvim",
+        cmd = "LivePreview",
+        config = function()
+            require("livepreview.config").set({
+                browser = browser ~= "" and browser or "default",
+                picker = "vim.ui.select", -- Uses Snacks Picker.
+            })
+        end,
     },
 
     -- https://github.com/tadmccorkle/markdown.nvim

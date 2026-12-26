@@ -9,7 +9,7 @@ I use [Neovim](https://github.com/neovim/neovim) with Catppuccin and
 - Git, Make, a C compiler, `pkg-config`, and `libuv`
 - `curl`, `wget`, `unzip`, `tar`, and `gzip`
 - [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter)
-- Node.js 20 or later, `npm`, and `yarn`
+- Node.js 20 or later and `npm`
 - `lua`, `luarocks`, `julia`, and `sqlite3`
 - [ripgrep](https://github.com/BurntSushi/ripgrep), `fd`, `jq`, and `lazygit`
 - `vectorcode` (install with `uv tool install vectorcode`)
@@ -175,10 +175,14 @@ In my case, the proxy had moved from `127.0.0.1:7890` to `127.0.0.1:7897`.
 See [Mason #1670](https://github.com/mason-org/mason.nvim/issues/1670) and the
 [GitHub Community discussion on npm configuration](https://github.com/orgs/community/discussions/169704).
 
-### How do I get `:MarkdownPreview` working in WSL?
+### How do I preview Markdown files in a browser?
 
-Install `xdg-utils`. You may also need to symlink `cmd.exe` into a directory
-on your WSL `PATH`. See [markdown-preview.nvim #199](https://github.com/iamcco/markdown-preview.nvim/issues/199).
+Start Neovim in the project root so you can follow relative links between
+documents. [live-preview.nvim](https://github.com/brianhuster/live-preview.nvim)
+serves files from Neovim's working directory.
+
+Use `:LivePreview start` to preview the current file or `:LivePreview pick` to
+choose one with Snacks Picker. Run `:LivePreview close` to stop the server.
 
 ## Credits
 
