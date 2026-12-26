@@ -37,7 +37,8 @@ return {
     --]]
 
     -- https://github.com/brianhuster/live-preview.nvim
-    -- Preview Markdown files in the browser and follow links between them.
+    -- live-preview.nvim: A Live Preview Plugin for Neovim that allows you to view Markdown,
+    -- HTML (along with CSS, JavaScript), AsciiDoc, SVG files in a web browser with live updates.
     {
         "brianhuster/live-preview.nvim",
         cmd = "LivePreview",
